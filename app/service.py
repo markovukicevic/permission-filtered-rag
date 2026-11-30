@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from app.access import Identity, can_access
+from app.generation import AnswerGenerationError, AnswerGenerator, ExtractiveAnswerGenerator
 from app.repository import FixtureRepository
 from app.search import Passage, search_passages
 
@@ -43,8 +44,13 @@ def _passages(document_id: str, markdown: str) -> list[Passage]:
 class QueryService:
     """Search only authorized fixture documents and return source text verbatim."""
 
-    def __init__(self, repository: FixtureRepository | None = None) -> None:
+    def __init__(
+        self,
+        repository: FixtureRepository | None = None,
+        answer_generator: AnswerGenerator | None = None,
+    ) -> None:
         self.repository = repository or FixtureRepository()
+        self.answer_generator = answer_generator or ExtractiveAnswerGenerator()
 
     def ask(self, identity: Identity, question: str, limit: int = 3) -> QueryResponse:
         if not question or not question.strip():
@@ -64,10 +70,24 @@ class QueryService:
         if not hits:
             return QueryResponse("No matching passage was found in your accessible contracts.", ())
 
-        # This MVP is extractive: it returns source passages, not model-generated claims.
-        answer = "\n".join(hit.text for hit in hits)
-        citations = tuple(Citation(document_id) for document_id in dict.fromkeys(hit.document_id for hit in hits))
-        return QueryResponse(answer, citations)
+        retrieved_passages = [Passage(hit.document_id, hit.text) for hit in hits]
+        generated = self.answer_generator.generate(question, retrieved_passages)
+        retrieved_ids = {passage.document_id for passage in retrieved_passages}
+        if not set(generated.citation_document_ids).issubset(retrieved_ids):
+            raise AnswerGenerationError("Answer cited a document that was not retrieved")
+
+        # Recheck every model input before returning content in case permissions
+        # changed while an external answer request was running.
+        current_allowed_ids = {
+            document.document_id
+            for document in self.repository.list_document_access()
+            if can_access(identity, document)
+        }
+        if not retrieved_ids.issubset(current_allowed_ids):
+            return QueryResponse("Permissions changed while the answer was being prepared; please retry.", ())
+
+        citations = tuple(Citation(document_id) for document_id in generated.citation_document_ids)
+        return QueryResponse(generated.answer, citations)
 
     def open_citation(self, identity: Identity, document_id: str) -> str:
         # Fetch current policy on every open, so a revoked permission takes effect.

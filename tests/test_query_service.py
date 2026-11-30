@@ -5,6 +5,8 @@ from pathlib import Path
 import pytest
 
 from app.repository import FixtureRepository
+from app.generation import GeneratedAnswer
+from app.search import Passage
 from app.service import AccessDenied, QueryService
 
 
@@ -52,6 +54,24 @@ def test_query_is_tenant_scoped_even_when_roles_match(repository):
     assert all(citation.document_id != "B-001" for citation in response.citations)
 
 
+def test_injected_generator_receives_only_authorized_retrieved_passages(repository):
+    class RecordingGenerator:
+        received = None
+
+        def generate(self, question, passages):
+            self.received = passages
+            return GeneratedAnswer("Standard payment terms apply.", ("A-001",))
+
+    generator = RecordingGenerator()
+    identity = repository.get_identity("a-clerk")
+
+    QueryService(repository, generator).ask(identity, "rok placanja")
+
+    assert generator.received
+    assert {passage.document_id for passage in generator.received} == {"A-001"}
+    assert all(isinstance(passage, Passage) for passage in generator.received)
+
+
 def test_open_citation_rechecks_current_access_after_revocation(tmp_path):
     fixture_dir = tmp_path / "fixtures"
     shutil.copytree(FIXTURES, fixture_dir)
@@ -68,6 +88,29 @@ def test_open_citation_rechecks_current_access_after_revocation(tmp_path):
 
     with pytest.raises(AccessDenied):
         service.open_citation(identity, "A-002")
+
+
+def test_query_discards_generated_answer_if_access_changes_during_generation(tmp_path):
+    fixture_dir = tmp_path / "fixtures"
+    shutil.copytree(FIXTURES, fixture_dir)
+    repository = FixtureRepository(fixture_dir)
+
+    class RevokingGenerator:
+        def generate(self, question, passages):
+            access_path = fixture_dir / "access.json"
+            data = json.loads(access_path.read_text(encoding="utf-8"))
+            next(doc for doc in data["documents"] if doc["document_id"] == "A-002")["allowed_roles"] = []
+            access_path.write_text(json.dumps(data), encoding="utf-8")
+            return GeneratedAnswer("The confidential term is 45 days.", ("A-002",))
+
+    identity = repository.get_identity("a-manager")
+    response = QueryService(repository, RevokingGenerator()).ask(
+        identity, "rok placanja za porudzbine preko 10000"
+    )
+
+    assert "45 days" not in response.answer
+    assert "Permissions changed" in response.answer
+    assert response.citations == ()
 
 
 @pytest.mark.parametrize("question", ["", "   "])
