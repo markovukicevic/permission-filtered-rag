@@ -1,0 +1,13 @@
+{
+  "users": [
+    {"user_id": "a-clerk", "tenant_id": "company-a", "roles": ["procurement-clerk"]},
+    {"user_id": "a-manager", "tenant_id": "company-a", "roles": ["procurement-manager"]},
+    {"user_id": "b-clerk", "tenant_id": "company-b", "roles": ["procurement-clerk"]},
+    {"user_id": "a-no-access", "tenant_id": "company-a", "roles": ["finance"]}
+  ],
+  "documents": [
+    {"document_id": "A-001", "tenant_id": "company-a", "allowed_roles": ["procurement-clerk", "procurement-manager"]},
+    {"document_id": "A-002", "tenant_id": "company-a", "allowed_roles": ["procurement-manager"]},
+    {"document_id": "B-001", "tenant_id": "company-b", "allowed_roles": ["procurement-clerk"]}
+  ]
+}
