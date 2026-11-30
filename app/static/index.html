@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f7f5" />
+    <meta name="description" content="Search synthetic supplier contracts with role-filtered answers and citations." />
+    <title>Contract Search — Permission-Filtered RAG</title>
+    <link rel="stylesheet" href="/app.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Contract Search home">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h9l5 5v10H5z"/><path d="M14 4.5v5h5M8.5 13h7M8.5 16h7"/></svg></span>
+          <span class="brand-copy"><strong>Contract Search</strong><small>PERMISSION-FILTERED RAG</small></span>
+        </a>
+        <div class="topbar-right">
+          <span class="demo-badge"><span></span> DEMO ONLY</span>
+          <label class="identity-picker" for="identity">
+            <span class="identity-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.7 3.1-5.5 7-5.5s6.5 1.8 7 5.5"/></svg></span>
+            <span class="identity-label">SYNTHETIC IDENTITY</span>
+            <select id="identity" aria-label="Select a synthetic demo identity">
+              <option value="a-manager">a-manager · Company A / Manager</option>
+              <option value="a-clerk">a-clerk · Company A / Clerk</option>
+              <option value="b-clerk">b-clerk · Company B / Clerk</option>
+              <option value="a-no-access">a-no-access · Company A / Finance</option>
+            </select>
+            <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+          </label>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="intro-row" aria-labelledby="page-title">
+          <div class="intro-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span> QUERY WORKSPACE <span class="eyebrow-slash">/</span> 01</p>
+            <h1 id="page-title">Ask about your contracts<span>.</span></h1>
+            <p class="intro-description">Search answers are scoped to the selected synthetic identity’s tenant and role permissions.</p>
+          </div>
+          <aside class="access-context" aria-live="polite">
+            <div class="context-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <div><span class="micro-label">CURRENT ACCESS CONTEXT</span><strong id="access-context">Company A <i>/</i> Procurement manager</strong></div>
+          </aside>
+        </section>
+
+        <section class="query-card" aria-labelledby="query-title">
+          <div class="section-heading">
+            <div><span class="section-index">01</span><h2 id="query-title">Ask a question</h2></div>
+            <span class="endpoint-note"><span class="endpoint-dot"></span> POST /query <i>·</i> limit 3</span>
+          </div>
+          <form id="query-form">
+            <label for="question" class="field-label">NATURAL-LANGUAGE QUERY</label>
+            <div class="query-input-row">
+              <input id="question" name="question" type="text" maxlength="1000" value="What is the payment term for orders over 10000?" placeholder="Ask a question about supplier contracts…" required autocomplete="off" />
+              <button id="ask-button" type="submit"><span>Ask contracts</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5"/></svg></button>
+            </div>
+            <div class="query-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2 9.5 6.5 13.8 8l-4.3 1.5L8 13.8l-1.5-4.3L2.2 8l4.3-1.5z"/></svg><span>Try the example query, or edit it before submitting.</span><kbd>↵</kbd></div>
+          </form>
+        </section>
+
+        <section class="results-grid" aria-label="Search result and citation source">
+          <article class="answer-card" aria-labelledby="answer-heading">
+            <div class="result-topline">
+              <span class="result-state" id="result-state"><span class="result-state-dot"></span><span id="result-label">READY TO SEARCH</span></span>
+              <span class="result-meta" id="result-meta">SYNTHETIC FIXTURES <i>·</i> ROLE-FILTERED</span>
+            </div>
+            <div class="answer-body" id="answer-body" aria-live="polite" aria-busy="false">
+              <div class="empty-state"><span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><circle cx="14" cy="14" r="8.5"/><path d="m20.5 20.5 6 6M10.5 14h7M14 10.5v7"/></svg></span><h2 id="answer-heading">Your answer will appear here.</h2><p>Ask a question to search contracts available to the selected demo identity.</p></div>
+            </div>
+            <div class="citation-footer" id="citation-footer"><div class="citation-label"><span class="citation-icon" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M7.2 10.8 10.8 7.2M6 12l-1 1a3 3 0 0 1-4.2-4.2l3-3A3 3 0 0 1 8 5.8M12 6l1-1a3 3 0 1 1 4.2 4.2l-3 3A3 3 0 0 1 10 12.2" transform="translate(1 1) scale(.9)"/></svg></span><span>CITED SOURCES</span></div><div class="citation-list" id="citation-list"><span class="no-citations">Sources appear with your answer</span></div></div>
+          </article>
+
+          <aside class="source-card" aria-labelledby="source-heading">
+            <div class="source-topline"><span class="source-label"><span class="source-icon" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M4 2.5h6l4 4v9H4z"/><path d="M10 2.5v4h4M6.5 10h5M6.5 12.5h5"/></svg></span>SOURCE PREVIEW</span><span class="source-availability" id="source-availability"><span></span> AWAITING QUERY</span></div>
+            <div class="source-content" id="source-content"><div class="source-placeholder"><div class="document-illustration" aria-hidden="true"><svg viewBox="0 0 64 72" fill="none"><path d="M13 5h25l15 15v45H13z"/><path d="M38 5v16h15M22 33h22M22 42h22M22 51h14"/><path class="document-fold" d="M38 5v16h15"/></svg><span></span></div><h2 id="source-heading">Select a citation</h2><p>Open a cited source to inspect its contract text. Access is checked again each time.</p></div></div>
+            <div class="source-access" id="source-access"><span class="access-lock" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></span><span id="source-access-text">Source access is rechecked on open</span></div>
+          </aside>
+        </section>
+
+        <section class="system-panel" aria-labelledby="system-heading">
+          <div class="system-title"><span class="system-indicator"></span><h2 id="system-heading">SYSTEM STATUS</h2><span class="system-separator">/</span><span class="system-subtitle">DEMO ENVIRONMENT</span></div>
+          <div class="system-metrics">
+            <div class="metric"><span class="metric-label">API HEALTH</span><strong class="metric-value" id="api-health"><span class="metric-dot checking"></span>Checking…</strong><small>GET /healthz <i>·</i> demo_only: true</small></div>
+            <div class="metric"><span class="metric-label">FIXTURE DATA</span><strong class="metric-value"><span class="metric-dot"></span>Loaded</strong><small>3 documents <i>·</i> 4 identities</small></div>
+            <div class="metric response-metric"><span class="metric-label">RESPONSE STATE</span><strong class="metric-value" id="response-state"><span class="metric-dot idle"></span>Idle</strong><small id="response-detail">Ready for a contract question</small></div>
+          </div>
+          <p class="demo-notice"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.1"/><path d="M8 7.2v3.4M8 4.8h.01"/></svg><span>Synthetic identities and fixture contracts are for demonstration only. The identity selector is not authentication; this workspace is not production-ready.</span></p>
+        </section>
+        <footer class="page-footer"><span>PERMISSION-FILTERED CONTRACT SEARCH</span><span>LOCAL DEMO <i>·</i> V0.1</span></footer>
+      </main>
+
+      <dialog id="citation-dialog" class="citation-dialog" aria-labelledby="dialog-title">
+        <div class="dialog-head"><div><span class="micro-label">SOURCE DOCUMENT</span><h2 id="dialog-title">Contract citation</h2></div><button class="dialog-close" id="dialog-close" type="button" aria-label="Close source document"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>
+        <div class="dialog-meta" id="dialog-meta"></div><pre id="dialog-content"></pre><div class="dialog-foot"><span class="access-lock" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></span><span>Permission checked for the current demo identity</span></div>
+      </dialog>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </body>
+</html>

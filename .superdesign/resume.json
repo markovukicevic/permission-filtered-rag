@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "/": {
+      "targetKind": "new-target",
+      "projectId": "c7a354e7-9582-4ef7-82a1-06940a32a233",
+      "activeDraftId": "e19c8f68-caf0-4d04-9a16-89307b9be3f7",
+      "designSystemPath": ".superdesign/design-system.md",
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "app/api.py",
+        "app/server.py",
+        "data/fixtures/access.json"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "7a68461f60259bc843a4f23742ae5ffc51ff0c19790289a4b31f58057c05042f",
+        "app/api.py": "c428cd060df81a67120dcc54487b3621276789019843f15bd63cc1ae1b960f47",
+        "app/server.py": "452e55c73cce68020fa07815d9fdc6c9a952d0148cd115085df8a50d18cf4c26",
+        "data/fixtures/access.json": "24b9cb0f781ea55f5bdfdaa972da541f6c82a032e8fbb8607a173b7fbf7dc802"
+      },
+      "drafts": {
+        "e19c8f68-caf0-4d04-9a16-89307b9be3f7": {
+          "title": "Contract Search Workspace",
+          "visualDirection": "technical minimalist paper and forest green workspace",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-11-30T00:00:00+01:00"
+    }
+  }
+}

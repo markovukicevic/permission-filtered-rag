@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.generation import AnswerGenerationError
@@ -50,6 +52,19 @@ def create_app(service: QueryService | None = None) -> FastAPI:
         description="Local demo API using synthetic fixture users and contracts.",
         version="0.1.0",
     )
+    web_dir = Path(__file__).resolve().parent / "static"
+
+    @api.get("/", include_in_schema=False)
+    def web_ui() -> FileResponse:
+        return FileResponse(web_dir / "index.html")
+
+    @api.get("/app.css", include_in_schema=False)
+    def app_css() -> FileResponse:
+        return FileResponse(web_dir / "app.css", media_type="text/css")
+
+    @api.get("/app.js", include_in_schema=False)
+    def app_js() -> FileResponse:
+        return FileResponse(web_dir / "app.js", media_type="text/javascript")
 
     @api.exception_handler(AnswerGenerationError)
     async def answer_generation_failed(_request, _exception):
