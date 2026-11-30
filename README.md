@@ -4,6 +4,15 @@ A multi-tenant application for answering questions about supplier contracts usin
 
 The sample data describes two companies with different contract terms and document permissions. Everything in `data/fixtures` is synthetic.
 
+## Setup
+
+From the project root, create a virtual environment and install the app and test dependencies:
+
+```sh
+python3 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+```
+
 ## Current demo
 
 The local query service applies the tenant and role policy before reading contract text, ranks matching passages with simple lexical search, and returns answers with document citations. Opening a citation checks the current fixture permissions again. Search is not semantic.
@@ -17,6 +26,24 @@ The command-line demo selects one of the fixture identities. These identities ar
 ```
 
 Try `a-clerk` with the same question to see the result under a more limited role. The JSON response includes the answer text, document IDs to cite, and a `demo_only` marker.
+
+### Local HTTP API
+
+Start the API on loopback:
+
+```sh
+./.venv/bin/python -m app.server
+```
+
+The interactive API docs are at `http://127.0.0.1:8000/docs`. `POST /query` takes a demo `user_id`, a question, and an optional retrieval limit. `GET /citations/{document_id}?user_id=...` rechecks fixture permissions before returning source text. The API binds to `127.0.0.1`; its `user_id` selector is not authentication and must not be exposed as a public service.
+
+Example query:
+
+```sh
+curl -X POST http://127.0.0.1:8000/query \\
+  -H 'Content-Type: application/json' \\
+  -d '{"user_id":"a-manager","question":"rok placanja za porudzbine preko 10000"}'
+```
 
 ### Optional OpenAI answer generation
 
@@ -38,7 +65,7 @@ The API receives the question and only the passages retrieved after the local ac
 
 ## Limits before production
 
-The CLI trusts the selected fixture user. A deployed application must derive identity from verified authentication, enforce permissions in its retrieval store, and independently authorize citation opens. The lexical matcher and fixture repository are demonstration components; there is no database, web API, or semantic index yet.
+The CLI and local API trust the selected fixture user. A deployed application must derive identity from verified authentication, enforce permissions in its retrieval store, and independently authorize citation opens. The lexical matcher and fixture repository are demonstration components; there is no persistent database, document ingestion flow, or semantic index yet.
 
 Run the project checks with:
 
