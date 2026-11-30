@@ -21,7 +21,7 @@ class SearchHit:
 
 
 def _tokens(text: str) -> list[str]:
-    folded = text.casefold().replace("đ", "dj")
+    folded = text.casefold()
     normalized = "".join(
         character
         for character in unicodedata.normalize("NFKD", folded)

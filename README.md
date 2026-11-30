@@ -22,7 +22,7 @@ The command-line demo selects one of the fixture identities. These identities ar
 ```sh
 ./.venv/bin/python -m app.cli \
   --user a-manager \
-  --question "rok placanja za porudzbine preko 10000"
+  --question "What is the payment term for orders over 10000?"
 ```
 
 Try `a-clerk` with the same question to see the result under a more limited role. The JSON response includes the answer text, document IDs to cite, and a `demo_only` marker.
@@ -42,7 +42,7 @@ Example query:
 ```sh
 curl -X POST http://127.0.0.1:8000/query \\
   -H 'Content-Type: application/json' \\
-  -d '{"user_id":"a-manager","question":"rok placanja za porudzbine preko 10000"}'
+  -d '{"user_id":"a-manager","question":"What is the payment term for orders over 10000?"}'
 ```
 
 ### Optional OpenAI answer generation
@@ -55,7 +55,7 @@ export OPENAI_API_KEY="your-key"
 export OPENAI_MODEL="your-model-id"
 ./.venv/bin/python -m app.cli \
   --user a-manager \
-  --question "rok placanja za porudzbine preko 10000" \
+  --question "What is the payment term for orders over 10000?" \
   --answer-mode openai
 ```
 

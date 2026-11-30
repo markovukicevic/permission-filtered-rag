@@ -21,9 +21,9 @@ def repository():
 def test_manager_gets_matching_private_contract_passage(repository):
     identity = repository.get_identity("a-manager")
 
-    response = QueryService(repository).ask(identity, "rok placanja za porudzbine preko 10000")
+    response = QueryService(repository).ask(identity, "What is the payment term for orders over 10000?")
 
-    assert "45 dana" in response.answer
+    assert "45 days" in response.answer
     assert response.citations[0].document_id == "A-002"
     assert all(citation.document_id != "B-001" for citation in response.citations)
 
@@ -38,19 +38,19 @@ def test_clerk_search_never_reads_manager_only_contract(repository, monkeypatch)
         return original_read(document_id)
 
     monkeypatch.setattr(repository, "read_document", track_read)
-    response = QueryService(repository).ask(identity, "rok placanja preko 10000")
+    response = QueryService(repository).ask(identity, "What is the payment term for orders over 10000?")
 
     assert read_ids == ["A-001"]
     assert all(citation.document_id != "A-002" for citation in response.citations)
-    assert "45 dana" not in response.answer
+    assert "45 days" not in response.answer
 
 
 def test_query_is_tenant_scoped_even_when_roles_match(repository):
     identity = repository.get_identity("a-manager")
 
-    response = QueryService(repository).ask(identity, "ukljucujuci porudzbine preko 10000 rok placanja")
+    response = QueryService(repository).ask(identity, "including orders over 10000 payment terms")
 
-    assert "60 dana" not in response.answer
+    assert "60 days" not in response.answer
     assert all(citation.document_id != "B-001" for citation in response.citations)
 
 
@@ -65,7 +65,7 @@ def test_injected_generator_receives_only_authorized_retrieved_passages(reposito
     generator = RecordingGenerator()
     identity = repository.get_identity("a-clerk")
 
-    QueryService(repository, generator).ask(identity, "rok placanja")
+    QueryService(repository, generator).ask(identity, "payment term")
 
     assert generator.received
     assert {passage.document_id for passage in generator.received} == {"A-001"}
@@ -79,7 +79,7 @@ def test_open_citation_rechecks_current_access_after_revocation(tmp_path):
     identity = repository.get_identity("a-manager")
     service = QueryService(repository)
 
-    assert "45 dana" in service.open_citation(identity, "A-002")
+    assert "45 days" in service.open_citation(identity, "A-002")
 
     access_path = fixture_dir / "access.json"
     access_data = json.loads(access_path.read_text(encoding="utf-8"))
@@ -105,7 +105,7 @@ def test_query_discards_generated_answer_if_access_changes_during_generation(tmp
 
     identity = repository.get_identity("a-manager")
     response = QueryService(repository, RevokingGenerator()).ask(
-        identity, "rok placanja za porudzbine preko 10000"
+        identity, "What is the payment term for orders over 10000?"
     )
 
     assert "45 days" not in response.answer

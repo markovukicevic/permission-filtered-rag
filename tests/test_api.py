@@ -24,14 +24,14 @@ def test_query_endpoint_returns_answer_and_citations_for_manager(client):
         "/query",
         json={
             "user_id": "a-manager",
-            "question": "rok placanja za porudzbine preko 10000",
+            "question": "What is the payment term for orders over 10000?",
         },
     )
 
     assert response.status_code == 200
     payload = response.json()
     assert payload["demo_only"] is True
-    assert "45 dana" in payload["answer"]
+    assert "45 days" in payload["answer"]
     assert {item["document_id"] for item in payload["citations"]} == {"A-001", "A-002"}
 
 
@@ -40,13 +40,13 @@ def test_query_endpoint_does_not_expose_other_roles_or_tenants(client):
         "/query",
         json={
             "user_id": "a-clerk",
-            "question": "rok placanja za porudzbine preko 10000",
+            "question": "What is the payment term for orders over 10000?",
         },
     )
 
     assert response.status_code == 200
     payload = response.json()
-    assert "45 dana" not in payload["answer"]
+    assert "45 days" not in payload["answer"]
     assert all(item["document_id"] == "A-001" for item in payload["citations"])
 
 
@@ -54,7 +54,7 @@ def test_citation_endpoint_rechecks_access(client):
     response = client.get("/citations/A-002", params={"user_id": "a-manager"})
 
     assert response.status_code == 200
-    assert "45 dana" in response.json()["content"]
+    assert "45 days" in response.json()["content"]
     assert response.json()["demo_only"] is True
 
 
@@ -93,7 +93,7 @@ def test_answer_generator_errors_do_not_leak_exception_details():
 
     repo = FixtureRepository()
     client = TestClient(create_app(QueryService(repo, BrokenGenerator())))
-    response = client.post("/query", json={"user_id": "a-clerk", "question": "rok placanja"})
+    response = client.post("/query", json={"user_id": "a-clerk", "question": "payment term"})
 
     assert response.status_code == 502
     assert response.json() == {"detail": "Answer generation failed"}
