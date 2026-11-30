@@ -20,7 +20,7 @@ Try `a-clerk` with the same question to see the result under a more limited role
 
 ### Optional OpenAI answer generation
 
-Extractive answers remain the default. To use the optional OpenAI Responses API backend, install its extra dependency and set the API key and model in your shell:
+Extractive answers remain the default. To use the optional OpenAI Responses API backend, install its extra dependency and set the key and model in your shell or project-root `.env` file:
 
 ```sh
 ./.venv/bin/python -m pip install -r requirements-openai.txt
@@ -31,6 +31,8 @@ export OPENAI_MODEL="your-model-id"
   --question "rok placanja za porudzbine preko 10000" \
   --answer-mode openai
 ```
+
+Alternatively, put `OPENAI_API_KEY=...` and `OPENAI_MODEL=...` in the project-root `.env`. The CLI loads that file only in OpenAI mode. `.env` is ignored by Git; keep its secret values out of chat and commits.
 
 The API receives the question and only the passages retrieved after the local access filter. The request sets `store=False`, constrains citation IDs to retrieved documents, and fails closed if permissions changed during generation. This does not guarantee that a model's wording is factually supported by its citations. Use synthetic fixtures for this demo; the OpenAI mode sends passage text to OpenAI and should only be used with documents approved for that processing.
 
