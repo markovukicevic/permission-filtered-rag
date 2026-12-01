@@ -1,0 +1,11 @@
+.git
+.idea
+.superdesign
+.venv
+__pycache__
+.pytest_cache
+.env
+*.py[cod]
+tests
+README.md
+docs

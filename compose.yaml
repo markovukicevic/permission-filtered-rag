@@ -1,0 +1,58 @@
+services:
+  app:
+    build:
+      context: .
+    image: permission-filtered-rag:local
+    restart: unless-stopped
+    init: true
+    ports:
+      # Loopback binding: the app is reachable only from this host. A separate
+      # cloudflared service should share this Compose network and target app:8000.
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; r=urlopen('http://127.0.0.1:8000/healthz', timeout=2); raise SystemExit(0 if r.status == 200 else 1)"
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles:
+      - tunnel
+    command: tunnel --no-autoupdate run --token-file /run/secrets/cloudflared_token
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    secrets:
+      - cloudflared_token
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+secrets:
+  cloudflared_token:
+    file: ${CLOUDFLARED_TOKEN_FILE:-/etc/cloudflared/permission-filtered-rag-token}

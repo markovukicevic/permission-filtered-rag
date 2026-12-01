@@ -8,24 +8,32 @@
       "designSystemPath": ".superdesign/design-system.md",
       "contextFiles": [
         ".superdesign/design-system.md",
+        "app/static/index.html",
+        "app/static/app.css",
+        "app/static/app.js",
         "app/api.py",
         "app/server.py",
-        "data/fixtures/access.json"
+        "data/fixtures/access.json",
+        "data/fixtures/contracts/A-002.md"
       ],
       "fingerprints": {
-        ".superdesign/design-system.md": "7a68461f60259bc843a4f23742ae5ffc51ff0c19790289a4b31f58057c05042f",
-        "app/api.py": "c428cd060df81a67120dcc54487b3621276789019843f15bd63cc1ae1b960f47",
+        ".superdesign/design-system.md": "df92bbe46f95a5e5d304cea00b873b59a8781b918e5bb05ef51cddc93537c299",
+        "app/static/index.html": "38580b9d35b6e31c91218cdd3494611ee6613b5c6758875bb6824d5c0d268cd0",
+        "app/static/app.css": "ba92ba34a0e07d5ce6126bb7c3fde4b2148a34878157b6db585fdd9d5a72667a",
+        "app/static/app.js": "71f56132c49cf76b494f33762a0b1dcd72dbabefbe7548209bb8ded4b24ab02a",
+        "app/api.py": "c8b5fbd90c2449baee54c3a1d9bb95191126560f5f2ec00df622b18f716825c7",
         "app/server.py": "452e55c73cce68020fa07815d9fdc6c9a952d0148cd115085df8a50d18cf4c26",
-        "data/fixtures/access.json": "24b9cb0f781ea55f5bdfdaa972da541f6c82a032e8fbb8607a173b7fbf7dc802"
+        "data/fixtures/access.json": "24b9cb0f781ea55f5bdfdaa972da541f6c82a032e8fbb8607a173b7fbf7dc802",
+        "data/fixtures/contracts/A-002.md": "3fc4a1743b0990f949dbfd9f3aa08dc2c85372a3f140a53db6f5b7d89c23b417"
       },
       "drafts": {
         "e19c8f68-caf0-4d04-9a16-89307b9be3f7": {
-          "title": "Contract Search Workspace",
-          "visualDirection": "technical minimalist paper and forest green workspace",
-          "currentVersion": 1
+          "title": "Permission-Filtered Contract Search — MarkoVu Palette",
+          "visualDirection": "Technical minimalist light workspace using MarkoVu neutral grays, deep violet primary action, and restrained blue accents; no forest green.",
+          "currentVersion": 2
         }
       },
-      "updatedAt": "2026-11-30T00:00:00+01:00"
+      "updatedAt": "2026-12-01T09:36:27+0100"
     }
   }
 }

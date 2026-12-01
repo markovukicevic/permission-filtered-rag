@@ -67,6 +67,15 @@ The API receives the question and only the passages retrieved after the local ac
 
 The CLI and local API trust the selected fixture user. A deployed application must derive identity from verified authentication, enforce permissions in its retrieval store, and independently authorize citation opens. The lexical matcher and fixture repository are demonstration components; there is no persistent database, document ingestion flow, or semantic index yet.
 
+## Deployment preparation
+
+The repository includes a Docker image and Compose configuration for a synthetic
+demo. The app binds to host loopback only; for a private preview, place a
+Cloudflare Tunnel and an Access policy in front of it. Follow
+[`deploy/cloudflared/README.md`](deploy/cloudflared/README.md) for the setup
+sequence and current security boundary. Do not use real contracts or treat the
+fixture identity selector as authentication.
+
 Run the project checks with:
 
 ```sh

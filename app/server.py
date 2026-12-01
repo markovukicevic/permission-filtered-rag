@@ -1,4 +1,4 @@
-"""Run the local demo API on loopback only."""
+"""Run the permission-filtered contract demo API."""
 
 from __future__ import annotations
 
@@ -14,6 +14,11 @@ from app.api import create_app
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the local permission-filtered RAG demo API.")
     parser.add_argument("--port", type=int, default=8000, help="local port (default: 8000)")
+    parser.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="bind address (default: 127.0.0.1; use 0.0.0.0 inside a container)",
+    )
     parser.add_argument(
         "--answer-mode",
         choices=("extractive", "openai"),
@@ -31,7 +36,7 @@ def main() -> None:
         parser.error(str(exc))
 
     api = create_app(QueryService(answer_generator=generator))
-    uvicorn.run(api, host="127.0.0.1", port=args.port)
+    uvicorn.run(api, host=args.host, port=args.port)
 
 
 if __name__ == "__main__":

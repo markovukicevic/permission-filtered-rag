@@ -1,4 +1,4 @@
-"""Loopback-demo HTTP API for permission-filtered contract queries."""
+"""Demo HTTP API for permission-filtered contract queries."""
 
 from __future__ import annotations
 
@@ -52,6 +52,9 @@ def create_app(service: QueryService | None = None) -> FastAPI:
         description="Local demo API using synthetic fixture users and contracts.",
         version="0.1.0",
     )
+    # This app deliberately uses synthetic fixture identities, not authentication.
+    # A deployment must place a real identity-aware access layer in front of it.
+    api.state.demo_only = True
     web_dir = Path(__file__).resolve().parent / "static"
 
     @api.get("/", include_in_schema=False)

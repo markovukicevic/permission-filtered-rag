@@ -14,17 +14,23 @@ A web demo for procurement teams to ask natural-language questions about supplie
 
 ## Visual direction
 
-Technical Minimalist, adapted from the Mosaic Grid Architecture style prompt. Use an orderly, calm enterprise workspace: pale paper background, deep forest green as the primary action color, low-contrast hairline dividers, squared cards, open whitespace, and compact technical metadata. Use a restrained layout with a clear reading hierarchy. Avoid decorative mosaic backgrounds, oversized marketing typography, gradients, depth shadows, and ornamental illustration; this is a working search interface.
+Use the MarkoVu portfolio palette, adapted for a calm, readable enterprise workspace. The light MarkoVu palette uses neutral gray surfaces and blue/violet accents. Use a soft gray page background, white content surfaces, near-black text, thin gray borders, and deep violet for the main action. Use blue sparingly for secondary emphasis. Keep the existing practical dashboard layout, whitespace, and compact technical metadata. Do not retain forest green as a brand color. Avoid decorative mosaic backgrounds, oversized marketing typography, gradients on cards, depth shadows, and ornamental illustration; this is a working search interface.
 
 ## Tokens
 
-- Colors: paper `#F7F7F5`, white `#FFFFFF`, forest `#1A3C2B`, ink `#202522`, muted `#68716B`, line `rgba(58,58,56,0.20)`, soft green `#E7EEE9`, warning `#8C5B1A`, error `#9A3E32`.
+- MarkoVu core palette: blue `#2776FC`, light blue `#DBE8FF`, violet `#532EFC`, light violet `#E3DCFF`, mint `#11FBDB`, amber `#FFAA11`, gray scale `#FAFAFA`, `#F4F4F5`, `#E4E4E7`, `#D4D4D8`, `#A1A1AA`, `#71717A`, `#52525B`, `#3F3F46`, `#27272A`, `#18181B`, `#09090B`.
+- Light UI semantic colors: page `#F4F4F5`, surface `#FFFFFF`, ink `#18181B`, muted `#52525B`, line `#E4E4E7`, primary action `#532EFC` with white text, blue accent `#2776FC` for small accents, soft selection `#E3DCFF`, success accent `#11FBDB` with dark readable text, warning accent `#FFAA11` with dark readable text, error `#9D2C22`.
+- Do not use pale blue or pale violet as text or filled small-text button backgrounds with white labels. Maintain accessible text contrast; use violet `#532EFC` rather than blue `#2776FC` for white-on-color primary buttons.
 - Typography: system sans-serif for interface and reading text; monospace for small labels, IDs, and technical metadata. Do not require remote font downloads.
 - Type scale: 12px metadata, 14px secondary, 16px body, 20px section headings, 28–36px page title.
 - Spacing: 4px base increments; 8, 12, 16, 24, 32, 48px common steps.
 - Borders: 1px hairlines. Corner radius 0–4px. No drop shadows.
 - Layout: content max width about 1200px, comfortable side margins; two-column query/result layout on wide screens and a single column on narrow screens.
 - Motion: short 120–180ms ease-out transitions; honor reduced motion.
+
+## Theme scope
+
+Keep this iteration in the existing light theme. The palette also has MarkoVu dark-theme values, but do not add a theme switcher or redesign theme behavior in this pass.
 
 ## Interaction and accessibility
 
@@ -37,3 +43,4 @@ Use semantic headings, labels, buttons, and form controls. Provide visible focus
 - Query response: `{ "answer": "...", "citations": [{"document_id":"A-001"}], "demo_only": true }`.
 - `GET /citations/{document_id}?user_id=<demo-user>` returns `{ "document_id": "...", "content": "...", "demo_only": true }`.
 - `GET /healthz` returns `{ "status": "ok", "demo_only": true }`.
+- For the example question as `a-manager`, the real extractive fixture answer states that orders over €10,000 are payable within 45 days; cite `A-002`. Never show the older unsupported 60-day sample.
