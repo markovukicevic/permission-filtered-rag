@@ -71,3 +71,24 @@ docker compose up --build -d
 docker compose logs --tail=100 app
 docker compose down
 ```
+
+## Update an existing VPS deployment
+
+From the checkout used for the running Compose project, run
+`bash deploy/update-demo.sh` as your SSH user. The script uses `sudo` for Docker
+and requires Bash, `flock`, `curl`, and Docker Compose with `up --wait` support.
+It updates a clean `main` checkout from GitHub and rebuilds only `app`. Success
+requires the container health check and a host loopback check. Check the public
+demo URL after deployment to confirm that the Cloudflare route serves it.
+
+If an app container was running, its image is tagged
+`permission-filtered-rag:rollback` before the build. For an app-only update,
+you can restore that image using the same Compose project:
+
+```sh
+sudo docker image tag permission-filtered-rag:rollback permission-filtered-rag:local
+sudo docker compose up -d --no-build --no-deps --force-recreate --wait app
+```
+
+This restores the image. If the deployment changed Compose settings, restore the
+matching settings separately before recreating the container.
