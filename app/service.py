@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from app.access import Identity, can_access
 from app.generation import AnswerGenerationError, AnswerGenerator, ExtractiveAnswerGenerator
+from app.payment_terms import interpret_payment_terms
 from app.repository import FixtureRepository
 from app.search import Passage, search_passages
 
@@ -42,7 +43,7 @@ def _passages(document_id: str, markdown: str) -> list[Passage]:
 
 
 class QueryService:
-    """Search only authorized fixture documents and return source text verbatim."""
+    """Answer questions using only authorized fixture documents."""
 
     def __init__(
         self,
@@ -66,12 +67,19 @@ class QueryService:
         for document in allowed:
             passages.extend(_passages(document.document_id, self.repository.read_document(document.document_id)))
 
-        hits = search_passages(question, passages, limit=limit)
-        if not hits:
-            return QueryResponse("No matching passage was found in your accessible contracts.", ())
+        generated = None
+        if type(self.answer_generator) is ExtractiveAnswerGenerator and passages:
+            generated = interpret_payment_terms(question, passages, limit)
+        if generated is None:
+            hits = search_passages(question, passages, limit=limit)
+            if not hits:
+                return QueryResponse("No matching passage was found in your accessible contracts.", ())
+            retrieved_passages = [Passage(hit.document_id, hit.text) for hit in hits]
+            generated = self.answer_generator.generate(question, retrieved_passages)
+        else:
+            # The deterministic decision considers only already-authorized text.
+            retrieved_passages = passages
 
-        retrieved_passages = [Passage(hit.document_id, hit.text) for hit in hits]
-        generated = self.answer_generator.generate(question, retrieved_passages)
         retrieved_ids = {passage.document_id for passage in retrieved_passages}
         if not set(generated.citation_document_ids).issubset(retrieved_ids):
             raise AnswerGenerationError("Answer cited a document that was not retrieved")
