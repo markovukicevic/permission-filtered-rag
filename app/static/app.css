@@ -225,3 +225,61 @@ h1 > span { color: var(--violet); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.demo-intro {
+  padding: clamp(20px, 5vw, 56px) 0;
+  margin-bottom: clamp(32px, 6vw, 64px);
+  border-bottom: 1px solid var(--line-strong);
+}
+.demo-intro h1 {
+  font-size: clamp(36px, 6vw, 68px);
+  letter-spacing: -.04em;
+  text-wrap: balance;
+  max-width: 20ch;
+}
+.demo-intro > p { font-size: 16px; line-height: 1.6; color: var(--muted); }
+.demo-intro .demo-question {
+  margin: 28px 0 12px;
+  color: var(--ink);
+  font-weight: 650;
+}
+.demo-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.demo-perspective {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.demo-perspective:first-child { border-top: 3px solid var(--violet); }
+.demo-perspective:last-child { border-top: 3px solid var(--line-strong); }
+.demo-perspective .demo-role { color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+.demo-perspective h2 { font-size: clamp(22px, 3vw, 30px); margin-bottom: 10px; }
+.demo-perspective p { line-height: 1.6; }
+.demo-source {
+  margin-top: auto;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--violet);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+.demo-source:disabled { opacity: .7; cursor: wait; }
+.demo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
+.demo-actions a { color: var(--violet); font-weight: 600; text-underline-offset: .2em; }
+.demo-actions .demo-cta { padding: 12px 16px; background: var(--violet); color: white; text-decoration: none; }
+.demo-cta:hover { background: #4020D8; }
+#question { scroll-margin-block: 24px; }
+
+@media (max-width: 600px) {
+  .demo-comparison { grid-template-columns: 1fr; }
+  .demo-intro h1 { max-width: 20ch; }
+}
+
+.demo-details { margin-top: 24px; }
+.demo-details summary { width: fit-content; color: var(--violet); font-weight: 600; cursor: pointer; }
+.demo-details > p { margin: 12px 0 0; color: var(--muted); line-height: 1.6; }
+.demo-details summary:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }

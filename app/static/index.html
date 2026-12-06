@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#F4F4F5" />
     <meta name="description" content="Search synthetic supplier contracts with role-filtered answers and citations." />
     <title>Contract Search — Permission-Filtered RAG</title>
-    <link rel="stylesheet" href="/app.css?v=markovu-20261201" />
-    <script src="/app.js?v=demo-01" defer></script>
+    <link rel="stylesheet" href="/app.css?v=demo-compare-01" />
+    <script src="/app.js?v=demo-compare-01" defer></script>
   </head>
   <body>
     <div class="app-shell">
@@ -17,7 +17,7 @@
           <span class="brand-copy"><strong>Contract Search</strong><small>PERMISSION-FILTERED RAG</small></span>
         </a>
         <div class="topbar-right">
-          <span class="demo-badge"><span></span> DEMO ONLY</span>
+          <span class="demo-badge"><span></span> SAMPLE CONTRACTS</span>
           <label class="identity-picker" for="identity">
             <span class="identity-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.7 3.1-5.5 7-5.5s6.5 1.8 7 5.5"/></svg></span>
             <span class="identity-label">SYNTHETIC IDENTITY</span>
@@ -33,10 +33,34 @@
       </header>
 
       <main class="main-content">
+        <section class="demo-intro" aria-labelledby="demo-title">
+          <h1 id="demo-title">Same question. Different access.</h1>
+          <p>See how document permissions change the answer to a supplier contract question.</p>
+          <p class="demo-question">What’s the payment term for orders over €10,000?</p>
+          <div class="demo-comparison">
+            <article class="demo-perspective">
+              <p class="demo-role">Procurement manager</p>
+              <h2>45 days</h2>
+              <p>The manager can see the amendment that sets a 45-day term for these orders.</p>
+              <button type="button" class="demo-source" data-demo-document="A-002" data-perspective="a-manager">View amendment · A-002</button>
+            </article>
+            <article class="demo-perspective">
+              <p class="demo-role">Procurement clerk</p>
+              <h2>No special term found</h2>
+              <p>The clerk can see the standard contract. It lists a 30-day general term and gives no special term for these orders.</p>
+              <button type="button" class="demo-source" data-demo-document="A-001" data-perspective="a-clerk">View standard contract · A-001</button>
+            </article>
+          </div>
+          <div class="demo-actions">
+            <a class="demo-cta" href="#question">Ask your own question</a>
+            <a href="https://github.com/markovukicevic/permission-filtered-rag">View on GitHub</a>
+          </div>
+        </section>
+
         <section class="intro-row" aria-labelledby="page-title">
           <div class="intro-copy">
             <p class="eyebrow"><span class="eyebrow-dot"></span> QUERY WORKSPACE <span class="eyebrow-slash">/</span> 01</p>
-            <h1 id="page-title">Ask about your contracts<span>.</span></h1>
+            <h2 id="page-title">Ask about sample contracts</h2>
             <p class="intro-description">Search answers are scoped to the selected synthetic identity’s tenant and role permissions.</p>
           </div>
           <aside class="access-context" aria-live="polite">
@@ -79,6 +103,9 @@
           </aside>
         </section>
 
+        <details class="demo-details">
+          <summary>How it works</summary>
+          <p>Search checks the selected demo role before reading contract text. Opening a citation checks access again.</p>
         <section class="system-panel" aria-labelledby="system-heading">
           <div class="system-title"><span class="system-indicator"></span><h2 id="system-heading">SYSTEM STATUS</h2><span class="system-separator">/</span><span class="system-subtitle">DEMO ENVIRONMENT</span></div>
           <div class="system-metrics">
@@ -88,12 +115,13 @@
           </div>
           <p class="demo-notice"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.1"/><path d="M8 7.2v3.4M8 4.8h.01"/></svg><span>Synthetic identities and fixture contracts are for demonstration only. The identity selector is not authentication; this workspace is not production-ready.</span></p>
         </section>
+        </details>
         <footer class="page-footer"><span>PERMISSION-FILTERED CONTRACT SEARCH</span><span>LOCAL DEMO <i>·</i> V0.1</span></footer>
       </main>
 
       <dialog id="citation-dialog" class="citation-dialog" aria-labelledby="dialog-title">
         <div class="dialog-head"><div><span class="micro-label">SOURCE DOCUMENT</span><h2 id="dialog-title">Contract citation</h2></div><button class="dialog-close" id="dialog-close" type="button" aria-label="Close source document"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>
-        <div class="dialog-meta" id="dialog-meta"></div><pre id="dialog-content"></pre><div class="dialog-foot"><span class="access-lock" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></span><span>Permission checked for the current demo identity</span></div>
+        <div class="dialog-meta" id="dialog-meta"></div><pre id="dialog-content"></pre><div class="dialog-foot"><span class="access-lock" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></span><span>Permission checked for the source’s demo role</span></div>
       </dialog>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>

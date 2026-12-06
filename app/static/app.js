@@ -202,6 +202,36 @@
     }
   }
 
+  async function fetchCitation(documentId, userId) {
+    const params = new URLSearchParams({ user_id: userId });
+    const response = await fetch(`/citations/${encodeURIComponent(documentId)}?${params}`, { headers: { Accept: "application/json" } });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 404) throw new Error("This document is not available to the selected identity. Access may have changed since the search.");
+      throw new Error(payload.detail || `Could not open source (${response.status})`);
+    }
+    if (payload.demo_only !== true || payload.document_id !== documentId || typeof payload.content !== "string") {
+      throw new Error("The source API returned an unexpected response.");
+    }
+    return payload;
+  }
+
+  async function openExampleCitation(button) {
+    const { demoDocument, perspective } = button.dataset;
+    button.disabled = true;
+    try {
+      const payload = await fetchCitation(demoDocument, perspective);
+      dialogTitle.textContent = `${demoDocument} · Contract source`;
+      dialogMeta.textContent = `${identities[perspective].role} · SAMPLE CONTRACT`;
+      dialogContent.textContent = payload.content;
+      if (!dialog.open) dialog.showModal();
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "The source document is unavailable.", true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   async function openCitation(documentId, sourceButton) {
     sourceButton.disabled = true;
     sourceButton.setAttribute("aria-current", "true");
@@ -209,16 +239,7 @@
     sourceAvailability.innerHTML = "<span></span> CHECKING ACCESS";
     sourceAccessText.textContent = "Rechecking current document permissions…";
     try {
-      const params = new URLSearchParams({ user_id: identitySelect.value });
-      const response = await fetch(`/citations/${encodeURIComponent(documentId)}?${params}`, { headers: { Accept: "application/json" } });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        if (response.status === 404) throw new Error("This document is not available to the selected identity. Access may have changed since the search.");
-        throw new Error(payload.detail || `Could not open source (${response.status})`);
-      }
-      if (payload.demo_only !== true || payload.document_id !== documentId || typeof payload.content !== "string") {
-        throw new Error("The source API returned an unexpected response.");
-      }
+      const payload = await fetchCitation(documentId, identitySelect.value);
       renderSource(documentId, payload.content);
       dialogTitle.textContent = `${documentId} · Contract source`;
       dialogMeta.textContent = `${identities[identitySelect.value].tenant.toUpperCase()} · ACCESS RECHECKED · DEMO ONLY`;
@@ -265,6 +286,10 @@
     }
     sourceContent.append(article);
   }
+
+  document.querySelectorAll("[data-demo-document]").forEach((button) => {
+    button.addEventListener("click", () => openExampleCitation(button));
+  });
 
   form.addEventListener("submit", submitQuery);
   identitySelect.addEventListener("change", setIdentityContext);
