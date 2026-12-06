@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.demo_limits import DemoLimits
 from app.generation import AnswerGenerationError
 from app.service import AccessDenied, QueryService
 
@@ -47,6 +48,7 @@ class CitationDocumentResponse(BaseModel):
 def create_app(service: QueryService | None = None) -> FastAPI:
     query_service = service or QueryService()
     repository = query_service.repository
+    limits = DemoLimits()
     api = FastAPI(
         title="Permission-Filtered Contract Demo",
         description="Local demo API using synthetic fixture users and contracts.",
@@ -77,14 +79,46 @@ def create_app(service: QueryService | None = None) -> FastAPI:
     def health() -> dict[str, object]:
         return {"status": "ok", "demo_only": True}
 
+    def client_address(request: Request) -> str:
+        # Uvicorn resolves forwarded addresses only from configured trusted peers.
+        return request.client.host if request.client else "unknown"
+
+    @api.get("/demo/quota")
+    def query_quota(request: Request, response: Response) -> dict[str, int]:
+        response.headers["Cache-Control"] = "no-store"
+        quota = limits.quota(client_address(request))
+        return {"remaining": quota.remaining, "reset_in": quota.reset_in}
+
     @api.post("/query", response_model=QueryResponseModel)
-    def query(payload: QueryRequest) -> QueryResponseModel:
+    def query(payload: QueryRequest, request: Request, response: Response) -> QueryResponseModel:
+        if not limits.search_slots.acquire(blocking=False):
+            raise HTTPException(
+                status_code=503, detail="The demo is busy. Try again shortly.",
+                headers={"Retry-After": "2", "Cache-Control": "no-store"},
+            )
         try:
-            identity = repository.get_identity(payload.user_id)
-        except KeyError as exc:
-            raise HTTPException(status_code=401, detail="Unknown demo identity") from exc
-        response = query_service.ask(identity, payload.question, limit=payload.limit)
-        return QueryResponseModel(**response.to_dict())
+            quota = limits.quota(client_address(request), consume=True)
+            headers = {
+                "Cache-Control": "no-store",
+                "X-Demo-Queries-Remaining": str(max(0, quota.remaining - 1)),
+                "X-Demo-Reset-In": str(quota.reset_in),
+            }
+            if not quota.remaining:
+                raise HTTPException(
+                    status_code=429, detail="Demo search limit reached.",
+                    headers={**headers, "Retry-After": str(quota.reset_in)},
+                )
+            try:
+                identity = repository.get_identity(payload.user_id)
+            except KeyError as exc:
+                raise HTTPException(
+                    status_code=401, detail="Unknown demo identity", headers=headers,
+                ) from exc
+            result = query_service.ask(identity, payload.question, limit=payload.limit)
+            response.headers.update(headers)
+            return QueryResponseModel(**result.to_dict())
+        finally:
+            limits.search_slots.release()
 
     @api.get("/citations/{document_id}", response_model=CitationDocumentResponse)
     def open_citation(document_id: str, user_id: str) -> CitationDocumentResponse:

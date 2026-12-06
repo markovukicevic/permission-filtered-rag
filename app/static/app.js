@@ -28,6 +28,11 @@
   const dialogMeta = document.querySelector("#dialog-meta");
   const dialogContent = document.querySelector("#dialog-content");
   const toast = document.querySelector("#toast");
+  const quotaStatus = document.querySelector("#demo-quota");
+  let quotaTimer;
+  let quotaEmpty = false;
+  let searching = false;
+  let quotaRevision = 0;
   let currentRequest = 0;
   let toastTimer;
 
@@ -79,9 +84,53 @@
     toastTimer = window.setTimeout(() => { toast.className = "toast"; }, 3600);
   }
 
+  function updateQuota(remaining, resetIn) {
+    if (!Number.isInteger(remaining) || remaining < 0 || !Number.isInteger(resetIn) || resetIn < 1) return;
+    quotaRevision++;
+    quotaEmpty = remaining === 0;
+    renderSearchButton();
+    window.clearTimeout(quotaTimer);
+    const resetTime = new Date(Date.now() + resetIn * 1000).toLocaleTimeString([], {
+      hour: "numeric", minute: "2-digit",
+    });
+    quotaStatus.textContent = remaining === 10
+      ? "10 searches available per network address in each 15-minute window."
+      : `${remaining} searches remaining. Resets around ${resetTime}.`;
+    if (remaining < 10) quotaTimer = window.setTimeout(refreshQuota, resetIn * 1000);
+  }
+
+  async function refreshQuota() {
+    const revision = quotaRevision;
+    try {
+      const response = await fetch("/demo/quota", { cache: "no-store" });
+      if (!response.ok) throw new Error("Quota unavailable");
+      const quota = await response.json();
+      if (revision === quotaRevision) updateQuota(quota.remaining, quota.reset_in);
+    } catch {
+      if (revision !== quotaRevision) return;
+      if (quotaEmpty) {
+        quotaStatus.textContent = "Search limit reached. Checking for a reset…";
+        quotaTimer = window.setTimeout(refreshQuota, 5000);
+        return;
+      }
+      quotaStatus.textContent = "The search limit will be checked when you submit.";
+    }
+  }
+
+  function renderSearchButton() {
+    askButton.disabled = searching || quotaEmpty;
+    askButton.classList.toggle("is-searching", searching);
+    askButton.classList.toggle("is-quota-exhausted", quotaEmpty && !searching);
+    askButton.querySelector("span").textContent = searching
+      ? "Searching…"
+      : quotaEmpty ? "Search limit reached" : "Ask contracts";
+  }
+
   function setLoading(isLoading) {
-    askButton.disabled = isLoading;
-    askButton.querySelector("span").textContent = isLoading ? "Searching…" : "Ask contracts";
+    searching = isLoading;
+    renderSearchButton();
+    answerBody.setAttribute("aria-busy", String(isLoading));
+    if (!isLoading) return;
     resultState.className = isLoading ? "result-state is-loading" : "result-state";
     resultLabel.textContent = isLoading ? "SEARCHING ACCESSIBLE CONTRACTS" : "READY TO SEARCH";
     answerBody.setAttribute("aria-busy", String(isLoading));
@@ -170,6 +219,7 @@
 
   async function submitQuery(event) {
     event.preventDefault();
+    if (searching || quotaEmpty) return;
     const question = input.value.trim();
     if (!question) {
       input.focus();
@@ -187,6 +237,9 @@
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ user_id: identitySelect.value, question, limit: 3 }),
       });
+      const remaining = response.headers.get("X-Demo-Queries-Remaining");
+      const resetIn = response.headers.get("X-Demo-Reset-In");
+      if (remaining !== null && resetIn !== null) updateQuota(Number(remaining), Number(resetIn));
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.detail || `Request failed (${response.status})`);
       if (requestId !== currentRequest) return;
@@ -296,4 +349,5 @@
   document.querySelector("#dialog-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
   checkHealth();
+  refreshQuota();
 })();

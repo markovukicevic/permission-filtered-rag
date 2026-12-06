@@ -36,7 +36,7 @@ def main() -> None:
         parser.error(str(exc))
 
     api = create_app(QueryService(answer_generator=generator))
-    uvicorn.run(api, host=args.host, port=args.port)
+    uvicorn.run(api, host=args.host, port=args.port, workers=1)
 
 
 if __name__ == "__main__":

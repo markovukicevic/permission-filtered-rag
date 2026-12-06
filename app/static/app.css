@@ -73,8 +73,17 @@ h1 > span { color: var(--violet); }
 .query-input-row input { width: 100%; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: #fff; color: var(--ink); font-size: 13px; }
 .query-input-row input::placeholder { color: #939b95; }
 .query-input-row button { height: 48px; min-width: 150px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; border: 1px solid var(--violet); border-radius: 0; background: var(--violet); color: #fff; cursor: pointer; font-size: 12px; font-weight: 560; transition: background-color 150ms ease-out, border-color 150ms ease-out; }
-.query-input-row button:hover { border-color: #4020D8; background: #4020D8; }
-.query-input-row button:disabled { cursor: wait; opacity: .75; }
+.query-input-row button:enabled:hover { border-color: #4020D8; background: #4020D8; }
+.query-input-row button:disabled { cursor: default; opacity: .75; }
+.query-input-row button.is-searching { cursor: wait; }
+.query-input-row button.is-quota-exhausted {
+  cursor: not-allowed;
+  border-color: var(--line-strong);
+  background: var(--paper);
+  color: var(--muted);
+  opacity: 1;
+}
+.query-input-row button.is-quota-exhausted svg { display: none; }
 .query-input-row button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .query-hint { min-height: 28px; padding-top: 12px; display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; }
 .query-hint svg { width: 13px; height: 13px; fill: none; stroke: var(--blue); stroke-width: 1.15; }

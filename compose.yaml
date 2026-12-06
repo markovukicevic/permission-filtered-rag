@@ -5,6 +5,8 @@ services:
     image: permission-filtered-rag:local
     restart: unless-stopped
     init: true
+    environment:
+      FORWARDED_ALLOW_IPS: ${DEMO_TRUSTED_PROXIES:-127.0.0.1}
     ports:
       # Loopback binding: the app is reachable only from this host. A separate
       # cloudflared service should share this Compose network and target app:8000.

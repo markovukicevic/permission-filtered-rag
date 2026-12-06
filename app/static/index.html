@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#F4F4F5" />
     <meta name="description" content="Search synthetic supplier contracts with role-filtered answers and citations." />
     <title>Contract Search — Permission-Filtered RAG</title>
-    <link rel="stylesheet" href="/app.css?v=demo-compare-01" />
-    <script src="/app.js?v=demo-compare-01" defer></script>
+    <link rel="stylesheet" href="/app.css?v=demo-quota-02" />
+    <script src="/app.js?v=demo-quota-02" defer></script>
   </head>
   <body>
     <div class="app-shell">
@@ -78,9 +78,10 @@
             <label for="question" class="field-label">NATURAL-LANGUAGE QUERY</label>
             <div class="query-input-row">
               <input id="question" name="question" type="text" maxlength="1000" value="What is the payment term for orders over 10000?" placeholder="Ask a question about supplier contracts…" required autocomplete="off" />
-              <button id="ask-button" type="submit"><span>Ask contracts</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5"/></svg></button>
+              <button id="ask-button" type="submit" aria-describedby="demo-quota"><span>Ask contracts</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5"/></svg></button>
             </div>
             <div class="query-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2 9.5 6.5 13.8 8l-4.3 1.5L8 13.8l-1.5-4.3L2.2 8l4.3-1.5z"/></svg><span>Try the example query, or edit it before submitting.</span><kbd>↵</kbd></div>
+            <p id="demo-quota" class="intro-description" role="status">Demo limit: 10 searches per network address every 15 minutes.</p>
           </form>
         </section>
 

@@ -92,3 +92,20 @@ sudo docker compose up -d --no-build --no-deps --force-recreate --wait app
 
 This restores the image. If the deployment changed Compose settings, restore the
 matching settings separately before recreating the container.
+
+## Public demo search limits
+
+The app allows 10 valid search submissions per client address in a 15-minute
+window and handles up to two searches at once. The limit covers `POST /query`.
+The example and citation endpoints remain available after the search quota is
+used. Counters live in the single application process and reset on restart.
+Shared IP addresses share a quota.
+
+Before rolling out to public visitors, set `DEMO_TRUSTED_PROXIES` in a VPS
+Compose project `.env` file (so it is available when deployment uses `sudo`) to the actual trusted reverse proxy peer address
+(or addresses) as seen by Uvicorn. Configure the proxy chain to discard
+client-supplied forwarding headers and forward the verified client address.
+Keep the origin private and avoid wildcard trust. Without the proper proxy
+configuration, visitors arriving through a shared proxy may share one quota.
+Validate address attribution through the actual public route before advertising
+this as a per-visitor allowance.
